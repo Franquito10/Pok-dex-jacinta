@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#ff4551" />
     <meta
       name="description"
-      content="La Pokédex de Jacinta. Descubrí 1025 Pokémon, girá figuras en 3D, jugá y guardá tu colección."
+      content="La Pokédex de Jacinta. Descubrí 1025 Pokémon, elegí tu compañero, jugá y guardá tu colección."
     />
     <link rel="icon" href="assets/bola.svg" />
     <link rel="preload" href="assets/fredoka.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="src/base.css" />
-    <link rel="stylesheet" href="src/adventure.css" />
+    <link rel="stylesheet" href="src/adventure.css?v=hd2" />
     <link rel="stylesheet" href="src/games.css" />
   </head>
   <body>
@@ -327,8 +327,8 @@
               /></label>
             </div>
             <div class="dex-tools" id="filters">
-              <button class="chip" data-filter="model" aria-pressed="false">
-                <svg><use href="#i-cube" /></svg>Figuras 3D
+              <button class="chip" data-filter="featured" aria-pressed="false">
+                <svg><use href="#i-paw" /></svg>Destacados
               </button>
               <button class="chip" data-filter="heart" aria-pressed="false">
                 <svg><use href="#i-heart" /></svg>Favoritos
@@ -438,6 +438,6 @@
     <div class="toast" id="toast" role="status"></div>
     <canvas id="fx"></canvas>
 
-    <script type="module" src="src/app.js"></script>
+    <script type="module" src="src/app.js?v=hd2"></script>
   </body>
 </html>

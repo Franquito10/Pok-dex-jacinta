@@ -1,17 +1,18 @@
 import * as T from '../vendor/three.module.min.js';
-import { build } from './figures.js';
+import { portrait } from './figures.js?v=hd2';
 
 // El relieve usa la silueta local. La cámara se limita al frente de la ilustración.
 async function relief(id, shiny) {
-  const img = new Image(),
-    i = id - 1;
-  img.src = 'hd/' + (shiny ? 's' : 'n') + Math.floor(i / 32) + '.webp';
+  const img = new Image();
+  const { url, col, row, cols, rows } = portrait(id, shiny);
+  img.src = url;
   await img.decode();
-  const c = document.createElement('canvas'),
-    size = img.naturalWidth / 4;
-  c.width = c.height = size;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, (i % 4) * size, Math.floor((i % 32) / 4) * size, size, size, 0, 0, size, size);
+  const c = document.createElement('canvas');
+  const width = img.naturalWidth / cols;
+  const height = img.naturalHeight / rows;
+  c.width = width;
+  c.height = height;
+  c.getContext('2d').drawImage(img, col * width, row * height, width, height, 0, 0, width, height);
   const texture = new T.CanvasTexture(c);
   texture.colorSpace = T.SRGBColorSpace;
 
@@ -36,13 +37,11 @@ async function relief(id, shiny) {
     const depth = (d[k] * 4 + (d[k - 1] || 0) + (d[k + 1] || 0) + (d[k - n] || 0) + (d[k + n] || 0)) / 8;
     geom.attributes.position.setZ(k, Math.sqrt(depth) * 0.074 - 0.16);
   }
-  geom.computeVertexNormals();
-  const mat = new T.MeshStandardMaterial({
+  // La ilustración ya tiene su iluminación y sus colores. Conservarlos al inclinarla.
+  const mat = new T.MeshBasicMaterial({
     map: texture,
-    alphaTest: 0.4,
-    roughness: 0.88,
-    emissiveMap: texture,
-    emissive: 0x666666,
+    transparent: true,
+    alphaTest: 0.025,
     side: T.DoubleSide,
   });
   return { root: new T.Mesh(geom, mat), textures: [texture], yaw: 0 };
@@ -56,11 +55,10 @@ function dispose(actor) {
   });
   for (const t of actor.textures) t.dispose();
 }
-const clamp = T.MathUtils.clamp,
-  tau = 2 * Math.PI;
+const clamp = T.MathUtils.clamp;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Se comparte un único contexto entre la portada y la ficha.
+// Reutilizar el contexto cuando cambia el Pokémon o la variante shiny.
 let renderer;
 function getRenderer() {
   if (!renderer) {
@@ -77,39 +75,27 @@ function getRenderer() {
   return renderer;
 }
 
-export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
+export async function mount({ host, id, shiny, tap, signal, fallback }) {
   if (signal.aborted) return;
   let actor;
   try {
     const engine = getRenderer();
-    actor = full ? build(id, shiny) : await relief(id, shiny);
+    actor = await relief(id, shiny);
     if (signal.aborted) {
       dispose(actor);
       return;
     }
     const scene = new T.Scene(),
       canvas = engine.domElement;
-    const sky = new T.HemisphereLight(0xfff9fa, 0xffdaca, 1.62);
-    const key = new T.DirectionalLight(0xfff3e4, 2.04);
-    key.position.set(-3, 5, 4);
-    const rim = new T.DirectionalLight(0xfff9ee, 2.71);
-    rim.position.set(3, 4, -4);
-    const fill = new T.DirectionalLight(0xc9e8ff, 0.55);
-    fill.position.set(3, 1, 2);
-    scene.add(sky, key, rim, fill);
     const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 32);
     camera.position.set(0, 0, 8);
     const pivot = new T.Group();
     scene.add(pivot);
     pivot.add(actor.root);
-    const box = new T.Box3().setFromObject(actor.root, true);
-    const size = box.getSize(new T.Vector3()),
-      center = box.getCenter(new T.Vector3());
-    const span = Math.max(size.x, size.y, size.z) * (id === 4 || id === 7 ? 1.32 : 1.115);
-    actor.root.position.copy(center).negate();
+    const span = 2.24;
     const view = host.closest('.model-stage');
     let yaw = actor.yaw,
-      pitch = full ? 0.085 : 0,
+      pitch = 0,
       target = yaw,
       targetPitch = pitch,
       dragging = false,
@@ -119,7 +105,6 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
       last = 0,
       time = 0,
       launch = -10,
-      spin = 0,
       actions = 0,
       active = false;
     const shadow = view.querySelector('.floor-shadow');
@@ -131,10 +116,6 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
       const scale = Math.min(devicePixelRatio || 1, 2, 930 / Math.max(w, h));
       engine.setSize(Math.round(w * scale), Math.round(h * scale), false);
       const half = span / 2;
-      if (shadow && full) {
-        const floor = 50 - ((50 * size.y) / span) * Math.min(1, w / h) - 4;
-        shadow.style.bottom = Math.max(1, floor - (id === 151 || id === 81 ? 5 : 0)) + '%';
-      }
       camera.left = -half * Math.max(1, w / h);
       camera.right = -camera.left;
       camera.top = half * Math.max(1, h / w);
@@ -156,8 +137,8 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
       const air = motion ? Math.sin(u * Math.PI) : 0;
       const t = motion ? time : 0;
       active = h > 0 || Math.abs(target - yaw) > 0.001;
-      const drift = dragging || moved ? 0 : Math.sin(t * 1.27) * (full ? 0.093 : 0.17);
-      pivot.rotation.y = yaw + drift + spin * (u * u * (3 - 2 * u) - 1);
+      const drift = dragging || moved ? 0 : Math.sin(t * 1.27) * 0.12;
+      pivot.rotation.y = yaw + drift;
       pivot.rotation.x = pitch + Math.sin(t * 1.74) * 0.016;
       pivot.rotation.z = air * (actions % 2 === 0 ? 0.118 : -0.104);
       const breathing = Math.sin(t * 2.6) * 0.012;
@@ -165,7 +146,6 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
       // Un poco de distancia adicional al saltar deja margen para las orejas.
       pivot.scale.multiplyScalar(1 - 0.075 * h);
       pivot.position.set(0, span * (h * 0.057 + breathing * 0.38), 0);
-      actor.update?.(t, air);
       if (shadow) shadow.style.transform = 'translateX(-50%) scale(' + (1 - h * 0.33 - breathing * 2) + ')';
       engine.render(scene, camera);
       if (!view.classList.contains('rendered')) view.classList.add('rendered');
@@ -189,7 +169,6 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
     function act() {
       actions++;
       launch = time;
-      spin = full && !reduced.matches && actions % 2 === 0 ? tau : 0;
       tap();
     }
     function listen(node, event, fn) {
@@ -214,7 +193,7 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
         moved = true;
         view.classList.add('turned');
       }
-      target = full ? base + dx * tau : clamp(base + dx * 3, -0.87, 0.87);
+      target = clamp(base + dx * 2, -0.62, 0.62);
       targetPitch = clamp(basePitch + dy * 1.7, -0.31, 0.45);
       redraw();
     });
@@ -238,13 +217,13 @@ export async function mount({ host, id, shiny, full, tap, signal, fallback }) {
         moved = true;
         view.classList.add('turned');
         target += (e.key === 'ArrowLeft' ? -1 : 1) * 0.39;
-        if (!full) target = clamp(target, -0.87, 0.87);
+        target = clamp(target, -0.62, 0.62);
       }
       redraw();
     });
     function reset() {
-      target = actor.yaw + tau * Math.round((yaw - actor.yaw) / tau);
-      targetPitch = full ? 0.085 : 0;
+      target = 0;
+      targetPitch = 0;
       moved = false;
       view.classList.remove('turned');
       redraw();

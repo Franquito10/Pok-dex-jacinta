@@ -14,11 +14,11 @@ Abrí [la portada](http://127.0.0.1:8000/). Para cargar los módulos y los datos
 
 ## Explorar
 
-- En **Inicio**, las flechas cambian de compañero. Tocá su nombre para ver su ficha. Arrastrá sobre la figura para girarla y tocala para que reaccione. El segundo toque hace una vuelta en el aire.
-- En **Pokédex**, combiná región, tipo, nombre o número con **Figuras 3D**, **Favoritos** y **Los que tengo**. El corazón y la colección son independientes.
-- En una ficha, **3D** ofrece giro completo para 18 figuras articuladas. Las otras 1.007 fichas ofrecen **Relieve**, una malla frontal con profundidad calculada a partir del contorno de cada ilustración. Se puede inclinar dentro de un ángulo limitado. Ambas vistas tienen variante shiny.
-- Tocá el botón activo para volver a la ilustración 2D. Si WebGL 2 no está disponible, se muestra esta vista automáticamente. **Carta** abre la carta holográfica. Tocala para leer el dorso.
-- Con el foco en la figura, usá las flechas para girarla, Inicio para centrarla y Enter o Espacio para animarla. Fuera de ella, las flechas pasan de ficha y Escape la cierra.
+- En **Inicio**, deslizá el dedo sobre el Pokémon o usá las flechas para cambiar de compañero. Tocá la imagen para que reaccione y el nombre para abrir su ficha.
+- En **Pokédex**, buscá por nombre o número y combiná región y tipo con **Destacados**, **Favoritos** y **Los que tengo**. El corazón y la colección son independientes.
+- Las 1.025 fichas usan las ilustraciones originales del proyecto. Tocá **Shiny** para cambiar los colores o **Llevar al inicio** para elegir a tu compañero de portada.
+- **Relieve** permite inclinar la ilustración con el dedo. Tiene un ángulo limitado y necesita WebGL 2. La imagen original sigue disponible si el dispositivo no lo admite. **Carta** abre la carta holográfica. Tocala para leer el dorso. Volvé a tocar el botón activo para regresar a la ilustración.
+- Con el foco en el relieve, usá las flechas izquierda y derecha para inclinarlo, Inicio para centrarlo y Enter o Espacio para animarlo. Fuera de él, las flechas pasan de ficha y Escape la cierra.
 - El botón de sonido silencia los efectos automáticos. **Grito** permite escuchar una vez al Pokémon elegido. Se respeta la preferencia del dispositivo de reducir el movimiento.
 
 ## Juegos
@@ -40,7 +40,7 @@ Estos datos pertenecen al navegador y al origen web. Una vista previa en otra di
 
 ## Cambios y pruebas
 
-La dedicatoria se edita en `src/app.js`. Las figuras se definen en `src/figures.js`. El motor en `src/viewer.js` se carga al abrir una vista que lo necesita. `src/games.js` gestiona las partidas y sus temporizadores.
+La dedicatoria se edita en `src/app.js`. `src/figures.js` localiza cada ilustración en las láminas de `hd/`. El visor de `src/viewer.js` se carga al activar el relieve. `src/games.js` gestiona las partidas y sus temporizadores.
 
 Para ejecutar las pruebas de forma opcional con Python y Playwright, usá un entorno virtual.
 
@@ -54,6 +54,6 @@ También se puede indicar un ejecutable Chromium existente con `CHROMIUM_PATH`. 
 
 ## Créditos
 
-Pokémon y sus nombres son marcas de Nintendo, Game Freak y The Pokémon Company. Proyecto personal de fans sin afiliación oficial. Datos, imágenes y gritos procedentes de los recursos de PokéAPI que ya estaban incluidos en el proyecto. Las figuras son interpretaciones geométricas creadas a partir de esas imágenes. El paisaje es una ilustración nueva.
+Pokémon y sus nombres son marcas de Nintendo, Game Freak y The Pokémon Company. Proyecto personal de fans sin afiliación oficial. Datos, imágenes y gritos procedentes de los recursos de PokéAPI que ya estaban incluidos en el proyecto. El paisaje es una ilustración nueva.
 
 Se incluye [Three.js r180](vendor/three-LICENSE.txt) bajo licencia MIT, junto con las fuentes [Fredoka](assets/fredoka-LICENSE.txt) y [Nunito](assets/nunito-LICENSE.txt) bajo SIL Open Font License.

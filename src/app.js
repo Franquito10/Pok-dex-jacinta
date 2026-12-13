@@ -1,4 +1,5 @@
 import { createArcade } from './games.js';
+import { hd } from './figures.js?v=hd2';
 
 /* ======== Cambiá acá el nombre y la nota ======== */
 const NOMBRE = 'Jacinta';
@@ -29,12 +30,6 @@ const sp = (id) => {
 };
 const spDiv = (id, cls = '', lab = '') =>
   `<div class="sp ${cls}" style="${sp(id)}"${lab ? ` role="img" aria-label="${esc(lab)}"` : ''}></div>`;
-const hd = (id, sh) => {
-  const i = id - 1,
-    k = Math.floor(i / 32),
-    j = i % 32;
-  return `background-image:url(hd/${sh ? 's' : 'n'}${k}.webp);background-position:${((j % 4) * 100) / 3}% ${(Math.floor(j / 4) * 100) / 7}%`;
-};
 const pad = (n) => '#' + String(n).padStart(4, '0');
 const canVT = !!document.startViewTransition && !reduce;
 let lastKey = false;
@@ -779,36 +774,16 @@ function creHTML(id, sh, vt) {
   return `<div class="cre" data-cre="${id}"><div class="cglow"></div><div class="cshadow"></div><div class="clook"><div class="cjump"><div class="cbreathe"><div class="hd csp" style="${hd(id, sh)}${vt ? ';view-transition-name:pk' : ''}" role="img" aria-label="${esc(p ? p.n : '')}"></div></div></div></div></div>`;
 }
 const ACTS = {
-  spin: [
-    [
-      { transform: 'translateY(0) rotateY(0) scale(1,1)' },
-      { transform: 'translateY(5%) rotateY(0) scale(1.14,.84)', offset: 0.14 },
-      { transform: 'translateY(-34%) rotateY(250deg) scale(.96,1.06)', offset: 0.5 },
-      { transform: 'translateY(0) rotateY(360deg) scale(1.12,.88)', offset: 0.8 },
-      { transform: 'translateY(0) rotateY(360deg) scale(1,1)' },
-    ],
-    1050,
-  ],
   hop: [
     [
-      { transform: 'translateY(0) scale(1,1)' },
-      { transform: 'translateY(5%) scale(1.16,.82)', offset: 0.16 },
-      { transform: 'translateY(-30%) scale(.92,1.1)', offset: 0.44 },
-      { transform: 'translateY(0) scale(1.12,.88)', offset: 0.7 },
-      { transform: 'translateY(-7%) scale(.98,1.02)', offset: 0.84 },
-      { transform: 'translateY(0) scale(1,1)' },
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(1%) rotate(-3deg)', offset: 0.1 },
+      { transform: 'translateY(-8%) rotate(4deg)', offset: 0.42 },
+      { transform: 'translateY(0)', offset: 0.76 },
+      { transform: 'translateY(-2%)', offset: 0.88 },
+      { transform: 'translateY(0)' },
     ],
-    850,
-  ],
-  flip: [
-    [
-      { transform: 'translateY(0) rotate(0) scale(1,1)' },
-      { transform: 'translateY(6%) rotate(0) scale(1.12,.86)', offset: 0.14 },
-      { transform: 'translateY(-38%) rotate(-200deg) scale(.95,1.05)', offset: 0.52 },
-      { transform: 'translateY(0) rotate(-360deg) scale(1.1,.9)', offset: 0.82 },
-      { transform: 'translateY(0) rotate(-360deg) scale(1,1)' },
-    ],
-    1100,
+    740,
   ],
   wiggle: [
     [
@@ -848,7 +823,7 @@ function act(cre, kind) {
   j.getAnimations().forEach((a) => a.cancel());
   j.animate(kf, { duration: ms, easing: 'cubic-bezier(.3,.7,.3,1)' });
   const s = cre.querySelector('.cshadow');
-  if (s && (kind === 'spin' || kind === 'hop' || kind === 'flip'))
+  if (s && kind === 'hop')
     s.animate([{ opacity: 0.6 }, { opacity: 0.2, offset: 0.45 }, { opacity: 0.6 }], { duration: ms });
 }
 function popIn(cre) {
@@ -867,7 +842,7 @@ function popIn(cre) {
 let tapN = 0;
 function tapAct(cre) {
   tapN++;
-  act(cre, tapN % 4 === 1 ? 'spin' : ['hop', 'flip', 'wiggle', 'dance', 'spin'][rnd(5)]);
+  act(cre, ['hop', 'wiggle', 'dance', 'peek'][(tapN - 1) % 4]);
 }
 function centerOf(el, rel) {
   const a = el.getBoundingClientRect(),
@@ -1088,11 +1063,11 @@ function syncScenes() {
 const FAVS = [
   25, 133, 6, 150, 448, 700, 778, 39, 1, 7, 4, 94, 143, 151, 197, 384, 658, 906, 909, 912, 54, 52, 175, 282,
 ];
-// La lista liviana permite filtrar sin cargar el motor 3D ni las mallas.
-const models = [25, 133, 1, 4, 7, 6, 39, 94, 151, 143, 54, 172, 194, 50, 81, 100, 101, 132];
+// El carrusel empieza con los compañeros destacados y permite elegir a cualquiera.
+const featured = [25, 133, 1, 4, 7, 6, 39, 94, 151, 143, 54, 172, 194, 50, 81, 100, 101, 132];
 const favorites = new Set([].concat(store.get('favorites', [])).filter(Number.isInteger));
 let companion = store.get('buddy', 25);
-if (!models.includes(companion)) companion = 25;
+if (!Number.isInteger(companion) || companion < 1) companion = 25;
 let controller = null,
   supported = true,
   heroScene;
@@ -1100,15 +1075,12 @@ function stopModel() {
   controller?.abort();
   controller = null;
 }
-function mountModel(stage, p, sh, home = false) {
-  stopModel();
+function mountRelief(stage, p, sh) {
   controller = new AbortController();
   const signal = controller.signal;
-  const full = models.includes(p.id);
-  const label = full ? 'Girar a ' + p.n : 'Inclinar a ' + p.n;
   stage.innerHTML = `<div class="model-stage">
    <span class="floor-shadow"></span>
-   <button type="button" class="model" aria-label="${esc(label)}. Tocá para animar o usá las flechas.">
+   <button type="button" class="model" aria-label="Inclinar a ${esc(p.n)}. Tocá para animar o usá las flechas.">
      <span class="hd backup" style="${hd(p.id, sh)}"></span>
    </button>
    <button class="center-model" data-center aria-label="Volver al frente"><svg><use href="#i-refresh"/></svg></button>
@@ -1117,38 +1089,33 @@ function mountModel(stage, p, sh, home = false) {
   const tap = () => {
     if (signal.aborted) return;
     cry(p);
-    const [x, y] = centerOf(host, home ? $('#hero') : $('#scene'));
-    const scene = home ? heroScene : detScene;
-    scene?.burst(x, y, 41, TFX[p.t[0]][1], home ? 'star' : undefined);
+    const [x, y] = centerOf(host, $('#scene'));
+    detScene?.burst(x, y, 41, TFX[p.t[0]][1]);
   };
   function fallback() {
     if (signal.aborted) return;
     supported = false;
-    stopModel();
-    if (home) {
-      stage.innerHTML = `<button class="fallback-buddy" aria-label="Animar a ${esc(p.n)}">${creHTML(p.id)}</button>`;
-      stage.querySelector('button').onclick = () => {
-        tapAct(stage.querySelector('.cre'));
-        cry(p);
-        const [x, y] = centerOf(stage, $('#hero'));
-        heroScene.burst(x, y, 36);
-      };
-    } else {
-      mode = 'poke';
-      renderStage(p);
-      $('#dModel').hidden = true;
-      $('#swipehint').textContent = 'Vista 2D en este dispositivo. Tocá para animar.';
-    }
+    mode = 'poke';
+    renderStage(p);
+    $('#dModel').hidden = true;
+    $('#swipehint').textContent = 'Tocá para animar. Deslizá para ver otro.';
   }
-  if (!supported) return fallback();
-  import('./viewer.js')
-    .then((m) => m.mount({ host, id: p.id, shiny: sh, full, tap, signal, fallback }))
+  import('./viewer.js?v=hd2')
+    .then((m) => m.mount({ host, id: p.id, shiny: sh, tap, signal, fallback }))
     .catch(fallback);
 }
 function drawBuddy() {
   if (curView !== 'inicio' || detailId) return;
   const p = byId[companion];
-  mountModel($('#heroStar'), p, false, true);
+  const hero = $('#heroStar');
+  hero.innerHTML = `<button class="buddy-art" aria-label="Animar a ${esc(p.n)}">${creHTML(p.id)}</button>`;
+  const art = hero.querySelector('.cre');
+  hero.querySelector('button').onclick = () => {
+    act(art, ['hop', 'wiggle', 'dance'][tapN++ % 3]);
+    cry(p);
+    const [x, y] = centerOf(art, $('#hero'));
+    heroScene.burst(x, y, 41, TFX[p.t[0]][1], 'star');
+  };
   $('#buddy').innerHTML =
     `<svg style="color:${tcol(p.t[0])}"><use href="#${companion === 25 ? 'i-bolt' : 'i-paw'}"/></svg>${esc(p.n)}`;
   $('#buddy').setAttribute('aria-label', 'Abrir ficha de ' + p.n);
@@ -1156,16 +1123,43 @@ function drawBuddy() {
 function homeSetup() {
   heroScene = new Scene($('#heroFx'), ['glint', ['#ffffff', '#fff2a0', '#ffffff']]);
   watchScene($('#heroFx'), heroScene);
-  for (const b of document.querySelectorAll('[data-hero]')) {
-    b.onclick = () => {
-      const k = models.indexOf(companion);
-      companion = models[(k + Number(b.dataset.hero) + models.length) % models.length];
-      store.set('buddy', companion);
-      drawBuddy();
-      const [x, y] = centerOf($('#heroStar'), $('#hero'));
-      heroScene.burst(x, y, 28, ['#fff9b5', '#ffffff', '#ffcf35'], 'star');
-    };
+  if (!byId[companion]) companion = 25;
+  const order = [...new Set([...featured, ...P.map((p) => p.id)])];
+  function cycle(direction) {
+    const k = order.indexOf(companion);
+    companion = order[(k + direction + order.length) % order.length];
+    store.set('buddy', companion);
+    drawBuddy();
+    const [x, y] = centerOf($('#heroStar'), $('#hero'));
+    heroScene.burst(x, y, 28, ['#fff9b5', '#ffffff', '#ffcf35'], 'star');
   }
+  for (const b of document.querySelectorAll('[data-hero]')) {
+    b.onclick = () => cycle(Number(b.dataset.hero));
+  }
+  const stage = $('#heroStar');
+  if (!reduce) lookAt(stage);
+  let drag;
+  stage.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    e.target.closest('button')?.setPointerCapture(e.pointerId);
+  };
+  stage.onpointercancel = () => {
+    drag = null;
+  };
+  stage.onpointerup = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    drag = null;
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) cycle(dx < 0 ? 1 : -1);
+  };
+  stage.onkeydown = (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    cycle(e.key === 'ArrowLeft' ? -1 : 1);
+    stage.querySelector('button').focus({ preventScroll: true });
+  };
   $('#buddy').onclick = () => {
     location.hash = 'pokemon-' + companion;
   };
@@ -1352,7 +1346,7 @@ function dailySetup() {
 
 /* ---------- pokédex ---------- */
 const grid = $('#grid');
-const filters = { model: false, heart: false, own: false };
+const filters = { featured: false, heart: false, own: false };
 let fGen = 0,
   fType = 0,
   fQ = '',
@@ -1372,7 +1366,7 @@ function filtered() {
     (p) =>
       (!fGen || p.g === fGen) &&
       (!fType || p.t.includes(fType)) &&
-      (!filters.model || models.includes(p.id)) &&
+      (!filters.featured || featured.includes(p.id)) &&
       (!filters.own || owned.has(p.id)) &&
       (!filters.heart || favorites.has(p.id)) &&
       (!q || (num !== null ? String(p.id).startsWith(String(num)) : norm(p.n).includes(q))),
@@ -1381,13 +1375,12 @@ function filtered() {
 const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 function marks(p) {
   return (
-    (models.includes(p.id) ? '<span title="Figura 3D">' + icon('cube') + '</span>' : '') +
     (favorites.has(p.id) ? '<span title="Favorito">' + icon('heart') + '</span>' : '') +
     (owned.has(p.id) ? '<span title="¡Lo tengo!">' + icon('col') + '</span>' : '')
   );
 }
 function cardHTML(p, i) {
-  return `<button class="pk" data-id="${p.id}" style="${grad(p)};--dl:${Math.min(i, 12) * 21}ms" aria-label="${esc(p.n)}${models.includes(p.id) ? ', figura 3D' : ''}"><div class="num">${pad(p.id)}<div class="marks">${marks(p)}</div></div><div class="art">${spDiv(p.id)}</div><div class="nm">${esc(p.n)}</div><div class="pills">${p.t.map((t) => `<span class="pill">${tname(t)}</span>`).join('')}</div></button>`;
+  return `<button class="pk" data-id="${p.id}" style="${grad(p)};--dl:${Math.min(i, 12) * 21}ms" aria-label="${esc(p.n)}"><div class="num">${pad(p.id)}<div class="marks">${marks(p)}</div></div><div class="art">${spDiv(p.id)}</div><div class="nm">${esc(p.n)}</div><div class="pills">${p.t.map((t) => `<span class="pill">${tname(t)}</span>`).join('')}</div></button>`;
 }
 function refreshMark(id) {
   const row = grid.querySelector('[data-id="' + id + '"] .marks');
@@ -1516,7 +1509,7 @@ function chipsSetup() {
 /* ---------- ficha ---------- */
 const sheet = $('#sheet');
 let detailId = 0,
-  mode = store.get('view3', store.get('mode2', 'poke') === 'card' ? 'card' : 'model'),
+  mode = store.get('view3', store.get('mode2', 'poke')) === 'card' ? 'card' : 'poke',
   shiny = false,
   detScene = null,
   stopIdle = null;
@@ -1579,7 +1572,7 @@ function openDetail(id, vt) {
      <div class="pills">${p.t.map((t) => `<span class="pill">${tname(t)}</span>`).join('')}</div>
     </div>
     <div class="dctrl">
-     <button class="gbtn" id="dModel" aria-pressed="${mode === 'model'}" ${supported ? '' : 'hidden'}>${icon('cube')}${models.includes(p.id) ? '3D' : 'Relieve'}</button>
+     <button class="gbtn" id="dModel" aria-pressed="${mode === 'model'}" ${supported ? '' : 'hidden'}>${icon('cube')}Relieve</button>
      <button class="gbtn" id="dCry"><svg><use href="#i-snd"/></svg>Grito</button>
      <button class="gbtn" id="dShiny" aria-pressed="${shiny}"><svg><use href="#i-spark"/></svg>Shiny</button>
      <button class="gbtn" id="dMode" aria-pressed="${mode === 'card'}"><svg><use href="#i-card"/></svg>Carta</button>
@@ -1587,7 +1580,7 @@ function openDetail(id, vt) {
     <div class="swipehint" id="swipehint">Tocalo para que haga algo. Deslizá para ver otro.</div>
    </div>
    <div class="panel">
-    <div class="dacts"><button class="btn ${owned.has(p.id) ? 'y' : 'w'}" id="dOwn">${owned.has(p.id) ? '★ ¡Lo tengo!' : '☆ Lo tengo'}</button>${models.includes(id) ? `<button class="btn w" id="makeBuddy">${icon('paw')}${companion === id ? 'Mi compañero' : 'Llevar al inicio'}</button>` : ''}</div>
+    <div class="dacts"><button class="btn ${owned.has(p.id) ? 'y' : 'w'}" id="dOwn">${owned.has(p.id) ? '★ ¡Lo tengo!' : '☆ Lo tengo'}</button><button class="btn w" id="makeBuddy">${icon('paw')}${companion === id ? 'Mi compañero' : 'Llevar al inicio'}</button></div>
     <p class="flavor">${esc(p.f)}</p>
     <div class="facts">
      <div class="fact"><b>${(p.h / 10).toLocaleString('es-AR')} m</b><span>Altura</span></div>
@@ -1633,10 +1626,8 @@ function renderStage(p, vt) {
   $('#dModel').setAttribute('aria-pressed', mode === 'model');
   $('#dMode').setAttribute('aria-pressed', mode === 'card');
   if (mode === 'model') {
-    $('#swipehint').textContent = models.includes(p.id)
-      ? 'Girá la figura con el dedo o tocala para jugar.'
-      : 'Arrastrá para inclinar el relieve. Tocá para animar.';
-    mountModel(s, p, shiny);
+    $('#swipehint').textContent = 'Arrastrá para inclinar el relieve. Tocá para animar.';
+    mountRelief(s, p, shiny);
   } else if (mode === 'card') {
     s.innerHTML = holoCard(p, shiny);
     const h = s.querySelector('.holo');
@@ -1749,6 +1740,7 @@ sheet.addEventListener('click', (e) => {
     companion = detailId;
     store.set('buddy', companion);
     location.hash = 'inicio';
+    scrollTo(0, 0);
     return;
   }
   const heart = e.target.closest('#dHeart');
@@ -1796,7 +1788,7 @@ sheet.addEventListener('click', (e) => {
   if (e.target.closest('#dMode,#dModel')) {
     const requested = e.target.closest('#dMode') ? 'card' : 'model';
     mode = mode === requested ? 'poke' : requested;
-    store.set('view3', mode);
+    store.set('view3', mode === 'card' ? 'card' : 'poke');
     renderStage(byId[detailId]);
   }
 });
@@ -1937,7 +1929,7 @@ async function toggleOwn(id) {
   } else {
     await addItem({ pid: id, kind: 'marca' });
     const c = $('#bigstage .cre');
-    if (c) act(c, 'spin');
+    if (c) act(c, 'hop');
   }
   const b = $('#dOwn');
   if (b && detailId === id) {

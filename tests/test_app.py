@@ -78,26 +78,72 @@ class Pokedex(unittest.TestCase):
             for asset in [f"hd/n{i//32}.webp", f"hd/s{i//32}.webp", f"sp/s{i//64}.webp"]:
                 self.assertTrue((ROOT / asset).is_file(), asset)
 
+    def assert_portrait(self, stage, pid, shiny=False):
+        art = self.loc(f'{stage} [data-cre="{pid}"] .hd.csp')
+        art.wait_for()
+        self.assertEqual(art.get_attribute("aria-label"), DATA[pid - 1][1])
+        url, x, y = art.evaluate("""el => [
+            el.style.backgroundImage,
+            parseFloat(el.style.backgroundPositionX),
+            parseFloat(el.style.backgroundPositionY)
+        ]""")
+        n = pid - 1
+        prefix = "s" if shiny else "n"
+        self.assertIn(f"hd/{prefix}{n // 32}.webp", url)
+        self.assertAlmostEqual(x, n % 4 * 100 / 3, places=3)
+        self.assertAlmostEqual(y, n % 32 // 4 * 100 / 7, places=3)
+        self.assertEqual(self.loc(stage + " canvas").count(), 0)
+
+    def test_original_pichu(self):
+        """Los ajustes de la versión anterior deben abrir el retrato original de Pichu."""
+        self.page.add_init_script("""localStorage.setItem('pkj-buddy','172');
+          localStorage.setItem('pkj-view3',JSON.stringify('model'))""")
+        self.visit("inicio")
+        self.assert_portrait("#heroStar", 172)
+        self.loc("#buddy").tap()
+        self.assert_portrait("#bigstage", 172)
+        self.loc("#dShiny").tap()
+        self.assert_portrait("#bigstage", 172, True)
+        self.loc("#dMode").tap()
+        self.loc(".holo").tap()
+        self.loc(".holo.flip").wait_for()
+        self.loc("#dMode").tap()
+        self.assert_portrait("#bigstage", 172, True)
+        self.assertFalse(
+            self.page.evaluate(
+                "performance.getEntriesByType('resource').some(r=>r.name.includes('/viewer.js'))"
+            )
+        )
+
+    def drag(self, selector):
+        area = self.loc(selector).bounding_box()
+        x, y = area["x"] + area["width"] * 0.75, area["y"] + area["height"] * 0.45
+        mouse = self.page.mouse
+        mouse.move(x, y)
+        mouse.down()
+        mouse.move(x - area["width"] * 0.5, y + 20, steps=5)
+        mouse.up()
+
     def test_interaction(self):
-        """El gesto rota el modelo, la navegación no lo reemplaza al arrastrar."""
+        """El gesto cambia de compañero en Inicio e inclina el relieve en la ficha."""
         p = self.page
         p.emulate_media(reduced_motion="no-preference")
         p.set_viewport_size({"width": 1280, "height": 832})
         self.visit("inicio")
-        canvas = self.loc("#heroStar .rendered canvas")
-        canvas.wait_for()
-        area = canvas.bounding_box()
-        x, y = area["x"] + area["width"] * 0.2, area["y"] + area["height"] * 0.45
-        p.mouse.move(x, y)
-        p.mouse.down()
-        p.mouse.move(x + area["width"] * 0.44, y + 20, steps=5)
-        p.mouse.up()
-        self.loc("#heroStar .turned").wait_for()
-        self.loc("#heroStar [data-center]").click()
-        self.assertEqual(self.loc("#heroStar .turned").count(), 0)
-        self.loc("#heroStar .model").click()
+        self.assert_portrait("#heroStar", 25)
+        self.drag("#heroStar .buddy-art")
+        self.assert_portrait("#heroStar", 133)
+        self.loc("#heroStar .buddy-art").press("ArrowLeft")
+        self.assert_portrait("#heroStar", 25)
+        self.loc("#heroStar .buddy-art").click()
         self.loc("#buddy").click()
+        self.assert_portrait("#bigstage", 25)
+        self.loc("#dModel").click()
         self.loc("#bigstage .rendered canvas").wait_for()
+        self.drag("#bigstage .model")
+        self.loc("#bigstage .turned").wait_for()
+        self.loc("#bigstage [data-center]").click()
+        self.assertEqual(self.loc("#bigstage .turned").count(), 0)
         self.loc("#bigstage .model").press("ArrowLeft")
         self.assertTrue(p.url.endswith("#pokemon-25"))
         self.loc("#dShiny").click()
@@ -105,24 +151,19 @@ class Pokedex(unittest.TestCase):
         self.loc("#dMode").click()
         self.loc(".holo").wait_for()
         self.loc("#dMode").click()
-        self.loc("#bigstage .cre").wait_for()
+        self.assert_portrait("#bigstage", 25, True)
+        self.loc("#dShiny").click()
         self.loc("#dClose").click()
-        self.loc("#heroStar .rendered canvas").wait_for()
+        self.assert_portrait("#heroStar", 25)
         self.loc("nav [data-v=pokedex]").click()
+        self.loc("[data-filter=featured]").click()
         self.loc('[data-id="1"].pk').click()
-        self.loc("#bigstage .cre").wait_for()
-        self.loc("#dModel").click()
-        self.loc("#bigstage .rendered canvas").wait_for()
-        self.loc("#dClose").click()
-        self.loc("#sheet").wait_for(state="hidden")
-        self.loc("[data-filter=model]").click()
-        self.loc('[data-id="1"].pk').click()
-        self.loc("#bigstage .rendered canvas").wait_for()
+        self.assert_portrait("#bigstage", 1)
         self.loc('.dbar [aria-label^="Siguiente"]').click()
         self.loc(".dname h2").filter(has_text="Charmander").wait_for()
-        self.loc("#bigstage .rendered canvas").wait_for()
+        self.assert_portrait("#bigstage", 4)
         self.loc("#makeBuddy").click()
-        self.loc("#heroStar .rendered canvas").wait_for()
+        self.assert_portrait("#heroStar", 4)
         self.assertEqual(self.loc("#buddy").inner_text(), "Charmander")
         self.loc("#surprise").click()
         self.loc("#dEyebrow").filter(has_text="Sorpresa").wait_for()
@@ -144,9 +185,13 @@ class Pokedex(unittest.TestCase):
         self.visit("juegos")
         for w, h in [(320, 568), (360, 740), (390, 844), (768, 1024), (1024, 768), (1440, 900)]:
             self.page.set_viewport_size({"width": w, "height": h})
-            for tab in ["coleccion", "pokedex", "juegos"]:
+            for tab in ["inicio", "coleccion", "pokedex", "juegos"]:
                 self.loc('nav [data-v="' + tab + '"]').click()
                 self.loc("#v-" + tab + ".on").wait_for()
+                if tab == "inicio" and w <= 900:
+                    selector = self.loc(".selector").bounding_box()
+                    nav_top = self.loc("nav.tabs").bounding_box()["y"]
+                    self.assertLess(selector["y"] + selector["height"], nav_top, (w, h))
                 self.assertTrue(
                     self.page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 )
@@ -160,50 +205,42 @@ class Pokedex(unittest.TestCase):
 
     def test_views(self):
         self.visit("inicio")
-        self.loc("#heroStar .rendered canvas").wait_for()
+        self.assert_portrait("#heroStar", 25)
         self.assertEqual(self.loc("#buddy").inner_text(), "Pikachu")
         self.loc('[data-hero="1"]').tap()
-        self.loc("#heroStar .rendered canvas").wait_for()
+        self.assert_portrait("#heroStar", 133)
         self.assertEqual(self.loc("#buddy").inner_text(), "Eevee")
         self.page.reload()
-        self.loc("#heroStar .rendered canvas").wait_for()
+        self.assert_portrait("#heroStar", 133)
         self.assertEqual(self.loc("#buddy").inner_text(), "Eevee")
-        self.loc("#buddy").tap()
-        self.loc("#bigstage .rendered canvas").wait_for()
-        self.loc("#dShiny").tap()
-        self.loc("#bigstage .rendered canvas").wait_for()
-        self.loc("#dMode").tap()
-        self.loc(".holo").tap()
-        self.loc(".holo.flip").wait_for()
-        self.loc("#dModel").tap()
-        self.loc("#bigstage .rendered canvas").wait_for()
-        self.loc("#dClose").tap()
-        self.loc("#heroStar .rendered canvas").wait_for()
         self.loc('.tabs [data-v="pokedex"]').tap()
-        self.loc("[data-filter=model]").tap()
+        self.loc("[data-filter=featured]").tap()
         cards = self.loc("#grid .pk")
         self.assertEqual(cards.count(), 18)
-        for pid in cards.evaluate_all("rows => rows.map(r=>r.dataset.id)"):
+        for pid in cards.evaluate_all("rows => rows.map(r=>Number(r.dataset.id))"):
             self.page.evaluate("id=>location.hash='pokemon-'+id", pid)
-            self.loc("#bigstage .rendered canvas").wait_for()
-            self.assertEqual(self.loc(".dname h2").inner_text(), DATA[int(pid) - 1][1])
-            self.assertEqual(self.loc("#dModel").inner_text(), "3D")
-            self.assertEqual(self.loc(".model canvas").count(), 1)
+            self.assert_portrait("#bigstage", pid)
+            self.assertEqual(self.loc(".dname h2").inner_text(), DATA[pid - 1][1])
+            self.assertEqual(self.loc("#dModel").inner_text(), "Relieve")
             self.loc("#dShiny").click()
-            self.loc("#bigstage .rendered canvas").wait_for()
+            self.assert_portrait("#bigstage", pid, True)
+            self.loc("#dShiny").click()
             self.loc("#dClose").click()
             self.loc("#sheet").wait_for(state="hidden")
         self.loc("#clearFilters").tap()
         self.loc("#q").fill("#1025")
         self.loc('.pk[data-id="1025"]').click()
-        self.loc("#bigstage .rendered canvas").wait_for()
-        self.assertEqual(self.loc("#dModel").inner_text(), "Relieve")
-        self.loc("#dShiny").tap()
-        self.loc("#bigstage .rendered canvas").wait_for()
+        self.assert_portrait("#bigstage", 1025)
         self.loc('[aria-label^="Siguiente:"]').tap()
-        self.loc(".dname h2").filter(has_text="Bulbasaur").wait_for()
-        self.loc("#bigstage .rendered canvas").wait_for()
-        self.assertEqual(self.loc(".dname h2").inner_text(), "Bulbasaur")
+        self.assert_portrait("#bigstage", 1)
+        self.loc('[aria-label^="Anterior:"]').tap()
+        self.assert_portrait("#bigstage", 1025)
+        self.loc("#makeBuddy").tap()
+        self.assert_portrait("#heroStar", 1025)
+        self.page.reload()
+        self.assert_portrait("#heroStar", 1025)
+        self.loc('[data-hero="1"]').tap()
+        self.assert_portrait("#heroStar", 25)
 
     def test_no_webgl_and_collection(self):
         self.page.add_init_script("""const ctx=HTMLCanvasElement.prototype.getContext;
@@ -211,10 +248,12 @@ class Pokedex(unittest.TestCase):
             return type==='webgl2'?null:ctx.call(this,type,...params)
           }""")
         self.visit("inicio")
-        self.loc(".fallback-buddy").tap()
+        self.loc(".buddy-art").tap()
         self.loc("#buddy").tap()
         self.loc("#bigstage .cre").wait_for()
-        self.assertTrue(self.loc("#dModel").is_hidden())
+        self.loc("#dModel").tap()
+        self.loc("#dModel").wait_for(state="hidden")
+        self.assert_portrait("#bigstage", 25)
         self.loc("#dHeart").tap()
         self.loc("#dOwn").tap()
         self.page.wait_for_function("document.querySelector('#dOwn').textContent.includes('★')")
