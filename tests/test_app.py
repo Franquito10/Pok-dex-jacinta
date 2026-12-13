@@ -15,6 +15,13 @@ DATA = json.loads((ROOT / "data.json").read_text(encoding="utf8"))
 
 
 class StaticFiles(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == getattr(self.server, "interrupt_once", None):
+            self.server.interrupt_once = None
+            self.send_error(503)
+            return
+        super().do_GET()
+
     def log_message(self, *args):
         pass
 
@@ -78,6 +85,87 @@ class Pokedex(unittest.TestCase):
             for asset in [f"hd/n{i//32}.webp", f"hd/s{i//32}.webp", f"sp/s{i//64}.webp"]:
                 self.assertTrue((ROOT / asset).is_file(), asset)
 
+    def test_ipad_install(self):
+        """Safari en modo escritorio debe ofrecer la guía. La app usa íconos cuadrados."""
+        p = self.page
+        p.add_init_script("""Object.defineProperties(navigator, {
+            platform: {value:'MacIntel'}, maxTouchPoints:{value:5}, standalone:{value:false}
+        })""")
+        p.set_viewport_size({"width": 820, "height": 1180})
+        self.visit("inicio")
+        self.loc("#installGuide summary").tap()
+        self.loc("#installGuide ol").wait_for()
+        self.assertIn("iPad", self.loc("#installTitle").inner_text())
+        self.assertEqual(
+            self.loc("link[rel=manifest]").get_attribute("href"), "manifest.webmanifest"
+        )
+        info = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf8"))
+        self.assertEqual(
+            (info["display"], info["start_url"], info["scope"]), ("standalone", "./", "./")
+        )
+        icons = self.loc('link[rel="apple-touch-icon"]').evaluate_all(
+            "links=>links.map(l=>({src:l.getAttribute('href'),sizes:l.sizes.value}))"
+        )
+        self.assertIn("167x167", [ic["sizes"] for ic in icons])
+        for icon in icons + info["icons"]:
+            size = p.evaluate(
+                """async path => {
+                const img = new Image(); img.src = path; await img.decode();
+                return img.naturalWidth+'x'+img.naturalHeight;
+            }""",
+                icon["src"],
+            )
+            self.assertEqual(size, icon["sizes"])
+        self.assertTrue(self.loc("#offlineStatus").is_hidden())
+
+    def test_ipad_offline(self):
+        """Interrumpir la descarga y reabrir la app sin red después de reanudarla."""
+        p = self.page
+        p.set_viewport_size({"width": 820, "height": 1180})
+        p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+        self.server.interrupt_once = "/hd/s32.webp"
+        self.visit("inicio")
+        self.assertTrue(self.loc("#installGuide").is_hidden())
+        self.loc("#offlineRetry").wait_for(timeout=30000)
+        self.assertTrue(self.loc("#offlineReady").is_hidden())
+        self.assertGreater(self.loc("#offlineProgress").evaluate("p=>p.value"), 70)
+        self.loc("#offlineRetry").tap()
+        self.loc("#offlineReady").wait_for(timeout=30000)
+        self.assertIn("Lista para jugar sin conexión", self.loc("#offlineText").text_content())
+        cached = p.evaluate("""async () => {
+            const paths=[];
+            for(const key of await caches.keys()) {
+                for(const req of await (await caches.open(key)).keys()) paths.push(new URL(req.url).pathname);
+            }
+            return paths;
+        }""")
+        for folder in ("hd", "sp", "cry"):
+            for asset in (ROOT / folder).iterdir():
+                self.assertIn("/" + asset.relative_to(ROOT).as_posix(), cached)
+        p.context.set_offline(True)
+        p.goto("about:blank")
+        p.set_viewport_size({"width": 1180, "height": 820})
+        self.visit("pokemon-1025")
+        self.loc("#dShiny").tap()
+        self.assert_portrait("#bigstage", 1025, True)
+        self.assertTrue(p.evaluate("""async () => {
+            const image = new Image(); image.src='hd/s32.webp'; await image.decode();
+            const cries = await (await fetch('cry/g9.json')).json();
+            return image.naturalWidth>0 && !!cries[1025];
+        }"""))
+        self.loc("#dClose").tap()
+        self.loc('nav [data-v="juegos"]').tap()
+        self.loc('[data-game="memory"]').tap()
+        self.assertEqual(self.loc(".mc .f:visible").count(), 0)
+        self.loc(".mc button").first.tap()
+        self.assertEqual(self.loc(".mc .f:visible").count(), 1)
+        self.assertEqual(self.loc(".mc .b:visible").count(), 11)
+        for kind in ["shadow", "meadow", "duel"]:
+            self.loc("#leaveGame").tap()
+            self.loc(f'[data-game="{kind}"]').tap()
+            self.loc("[data-answer]").first.tap()
+            self.loc("button.correct").wait_for()
+
     def assert_portrait(self, stage, pid, shiny=False):
         art = self.loc(f'{stage} [data-cre="{pid}"] .hd.csp')
         art.wait_for()
@@ -105,8 +193,12 @@ class Pokedex(unittest.TestCase):
         self.loc("#dShiny").tap()
         self.assert_portrait("#bigstage", 172, True)
         self.loc("#dMode").tap()
+        self.loc(".holo .front").wait_for()
+        self.assertTrue(self.loc(".holo .back").is_hidden())
         self.loc(".holo").tap()
         self.loc(".holo.flip").wait_for()
+        self.loc(".holo .back").wait_for()
+        self.assertTrue(self.loc(".holo .front").is_hidden())
         self.loc("#dMode").tap()
         self.assert_portrait("#bigstage", 172, True)
         self.assertFalse(

@@ -2,6 +2,17 @@
 
 Un regalo para Jacinta. Las 1.025 fichas, las ilustraciones, las fuentes y los gritos están en este repositorio. La aplicación funciona como un sitio estático y usa rutas relativas, incluso si se sirve desde una subcarpeta.
 
+## Instalar en un iPad
+
+1. Abrí [la Pokédex de Jacinta](https://pokedex-jacinta.vercel.app/) en Safari.
+2. Tocá **Compartir** y elegí **Agregar a Inicio**. Si hace falta, tocá **Más** para ver esa opción.
+3. Si aparece **Abrir como app web**, dejalo activado. Tocá **Agregar**.
+4. Con Wi-Fi, abrí **Pokédex** desde su nuevo ícono. Dejala abierta hasta que diga **Lista para jugar sin conexión**. Ese mensaje también queda al pie de la página.
+
+La primera descarga ocupa unos 45 MB. Incluye los cuatro juegos, las fichas, las imágenes normales y shiny, los gritos y el visor. Si se corta, **Reintentar** continúa con lo que falta. Si el iPad libera espacio y borra la copia, volvé a abrir la app con conexión.
+
+Abrí el ícono para guardar la colección y los récords. En el iPad, Safari y la app instalada pueden tener datos separados. El progreso y las fotos se guardan en ese dispositivo, sin sincronización entre equipos.
+
 ## Probar en la compu
 
 Desde la raíz del proyecto, levantá un servidor HTTP.
@@ -11,6 +22,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Abrí [la portada](http://127.0.0.1:8000/). Para cargar los módulos y los datos hace falta abrirla por HTTP o HTTPS. El sitio no requiere instalación de paquetes ni compilación.
+
+En Vercel, `node build.mjs` prepara `public/` con los archivos del sitio y versiones separadas de la interfaz y del catálogo. Un cambio de diseño conserva la descarga de ilustraciones y sonidos. El servicio sin conexión requiere HTTPS o un servidor local en `localhost` o `127.0.0.1`.
 
 ## Explorar
 

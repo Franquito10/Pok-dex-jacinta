@@ -1354,3 +1354,108 @@ footer.band {
     transform: none;
   }
 }
+
+/* Ayuda en Safari y preparación sin conexión en la app instalada. */
+.install-guide,
+.offline-status {
+  background: #eef5ff;
+  color: #153d82;
+  font-size: 16px;
+}
+.install-guide summary,
+.offline-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 10px 16px;
+  text-align: center;
+  min-height: 52px;
+}
+.install-guide summary {
+  font: 600 17px/1.24 var(--disp);
+  cursor: pointer;
+  list-style: none;
+}
+.install-guide summary::-webkit-details-marker {
+  display: none;
+}
+.install-guide img {
+  border-radius: 8px;
+}
+.install-guide summary svg {
+  width: 18px;
+  height: 18px;
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.install-guide[open] summary svg {
+  transform: rotate(-90deg);
+}
+.install-guide ol {
+  margin: 0 auto;
+  padding: 4px 22px 18px 45px;
+  max-width: 610px;
+  line-height: 1.42;
+}
+.install-guide li + li {
+  margin-top: 6px;
+}
+.install-guide li::marker,
+.install-guide b {
+  font-weight: 900;
+}
+.install-guide li svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: -0.16em;
+}
+.offline-status {
+  flex-wrap: wrap;
+  font-weight: 800;
+}
+.offline-status progress {
+  accent-color: #1576ef;
+  width: min(200px, 65vw);
+}
+.offline-status[data-state='ready'] {
+  background: #ddf9ef;
+  color: #086345;
+}
+.offline-status[data-state='partial'] {
+  background: #fff2d5;
+  color: #733b05;
+}
+#offlineRetry {
+  color: #fff;
+  background: var(--navy);
+  padding: 0 21px;
+  min-height: 44px;
+  border-radius: 24px;
+}
+#offlineReady {
+  color: #086345;
+  margin-bottom: 12px;
+}
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: none;
+  }
+  .install-guide {
+    display: none;
+  }
+  .panel,
+  footer.band {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .modal {
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  button,
+  nav a,
+  .btn {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

@@ -416,18 +416,16 @@ section.view.on.anim {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transition: transform 0.8s var(--spring);
-  transform: rotateY(var(--flip, 0deg));
-}
-.holo.flip {
-  --flip: 180deg;
 }
 .face {
   position: absolute;
   inset: 0;
   border-radius: 22px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  visibility: hidden;
+  transform: rotateY(90deg);
+  transition:
+    transform 0.24s ease-in,
+    visibility 0s linear 0.24s;
   overflow: hidden;
   padding: 12px;
   display: flex;
@@ -435,13 +433,21 @@ section.view.on.anim {
   border: 9px solid transparent;
   box-shadow: 0 30px 50px -20px #000a;
 }
+.holo:not(.flip) .front,
+.holo.flip .back {
+  visibility: visible;
+  transform: rotateY(0deg);
+  transition:
+    transform 0.32s var(--out) 0.24s,
+    visibility 0s linear 0.24s;
+}
 .front {
   background:
     radial-gradient(130% 90% at 50% 30%, var(--c1), var(--c2)) padding-box,
     linear-gradient(135deg, #fff6c4, #e8b100 30%, #fff3b0 50%, #c98f00 75%, #ffe98a) border-box;
 }
 .back {
-  transform: rotateY(180deg);
+  transform: rotateY(-90deg);
   background:
     radial-gradient(circle at 50% 50%, #fff 0 13%, #222 13% 16%, transparent 16%),
     linear-gradient(180deg, var(--red) 0 48%, #222 48% 52%, #f3f3f3 52%) padding-box,
@@ -1078,20 +1084,12 @@ section.view.on.anim {
   width: 100%;
   height: 100%;
   position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.6s var(--spring);
   border-radius: 18px;
-}
-.mc.open button,
-.mc.done button {
-  transform: rotateY(180deg);
 }
 .mc .s {
   position: absolute;
   inset: 0;
   border-radius: 18px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   display: grid;
   place-items: center;
 }
@@ -1102,7 +1100,6 @@ section.view.on.anim {
   box-shadow: inset 0 0 0 4px var(--yel);
 }
 .mc .f {
-  transform: rotateY(180deg);
   background: var(--panel);
   box-shadow: inset 0 0 0 3px var(--line);
 }

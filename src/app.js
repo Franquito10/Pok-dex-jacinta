@@ -2015,7 +2015,7 @@ function renderCol() {
     })
     .join('');
   $('#privacy').textContent = dbOk
-    ? 'Tus fotos se guardan solamente en este celular o compu. No se suben a internet.'
+    ? 'Tus fotos se guardan solamente en este dispositivo. No se suben a internet.'
     : 'Este navegador no deja guardar fotos: se van a borrar al cerrar la página.';
 }
 $('#photos').addEventListener('click', (e) => {

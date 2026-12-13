@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Pokédex de Jacinta",
+  "short_name": "Pokédex",
+  "description": "Explorá los 1.025 Pokémon, elegí tu compañero, jugá y guardá tu colección.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8faff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "assets/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

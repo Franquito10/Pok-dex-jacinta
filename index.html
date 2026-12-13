@@ -4,16 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Pokédex de Jacinta</title>
-    <meta name="theme-color" content="#ff4551" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pokédex" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="152x152" href="assets/app-152.png" />
+    <link rel="apple-touch-icon" sizes="167x167" href="assets/app-167.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/app-180.png" />
     <meta
       name="description"
       content="La Pokédex de Jacinta. Descubrí 1025 Pokémon, elegí tu compañero, jugá y guardá tu colección."
     />
     <link rel="icon" href="assets/bola.svg" />
     <link rel="preload" href="assets/fredoka.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="src/base.css" />
-    <link rel="stylesheet" href="src/adventure.css?v=hd2" />
-    <link rel="stylesheet" href="src/games.css" />
+    <link rel="stylesheet" href="src/base.css?v=ipad1" />
+    <link rel="stylesheet" href="src/adventure.css?v=ipad1" />
+    <link rel="stylesheet" href="src/games.css?v=ipad1" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -223,6 +231,40 @@
         <img width="54" height="54" src="assets/bola.svg" alt="" /> Abriendo la Pokédex…
       </div>
       <section class="view" id="v-inicio">
+        <details class="install-guide" id="installGuide" hidden>
+          <summary>
+            <img src="assets/app-152.png" alt="" width="32" height="32" />
+            <span id="installTitle">Agregar la Pokédex al inicio</span>
+            <svg aria-hidden="true"><use href="#i-r" /></svg>
+          </summary>
+          <ol>
+            <li>
+              Abrí esta página en <b>Safari</b> y tocá <b>Compartir</b>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M8 9H4v13h16V9h-4M12 15V2m-4 4 4-4 4 4" /></svg
+              >.
+            </li>
+            <li>Elegí <b>Agregar a Inicio</b>. Si no aparece, tocá <b>Más</b>.</li>
+            <li>Activá <b>Abrir como app web</b> si aparece y tocá <b>Agregar</b>.</li>
+            <li>
+              Abrí <b>Pokédex</b> desde el nuevo ícono con Wi-Fi. Se guardarán los juegos, las imágenes y los
+              sonidos para usarlos sin conexión.
+            </li>
+          </ol>
+        </details>
+        <div class="offline-status" id="offlineStatus" role="status" hidden>
+          <span id="offlineText"></span>
+          <progress hidden id="offlineProgress" aria-label="Descarga para jugar sin conexión"></progress>
+          <button id="offlineRetry" hidden>Reintentar</button>
+        </div>
         <div class="hero" id="hero">
           <canvas class="pfx" id="heroFx"></canvas>
           <div class="wrap hero-layout">
@@ -414,7 +456,7 @@
               <div class="empty" id="noPhotos">
                 Todavía no hay fotos. ¡Sacale una foto a tu primera carta!
               </div>
-              <p class="privacy" id="privacy">Tus fotos se guardan solamente en este celular o compu.</p>
+              <p class="privacy" id="privacy">Tus fotos se guardan solamente en este dispositivo.</p>
             </div>
           </div>
         </div>
@@ -422,6 +464,7 @@
     </main>
 
     <footer class="band">
+      <p id="offlineReady" hidden>✓ Lista para jugar sin conexión</p>
       <p>Hecha con cariño para <span id="footName">Jacinta</span>. Un regalo, no es una página oficial.</p>
       <p>
         Pokémon y sus nombres son marcas de Nintendo, Game Freak y The Pokémon Company. Datos, imágenes y
@@ -438,6 +481,7 @@
     <div class="toast" id="toast" role="status"></div>
     <canvas id="fx"></canvas>
 
-    <script type="module" src="src/app.js?v=hd2"></script>
+    <script type="module" src="src/app.js?v=ipad1"></script>
+    <script type="module" src="src/install.js"></script>
   </body>
 </html>
