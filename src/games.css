@@ -1,0 +1,763 @@
+.game-intro,
+.difficulty,
+.gcard,
+.game-head,
+.counters,
+.steps,
+.feedback,
+.wanted,
+.prize,
+.best,
+#hint,
+#score {
+  display: flex;
+  align-items: center;
+}
+.game-intro,
+.game-head,
+.counters {
+  justify-content: space-between;
+}
+.game-intro {
+  flex-wrap: wrap;
+  gap: 17px;
+}
+.difficulty {
+  gap: 4px;
+  padding: 5px;
+  background: #e8effc;
+  border-radius: 36px;
+}
+.difficulty button {
+  font: 600 17px var(--disp);
+  padding: 10px 24px;
+  border-radius: 30px;
+  color: var(--soft);
+}
+.difficulty [aria-pressed='true'] {
+  color: #fff;
+  background: var(--ink);
+  box-shadow: 0 3px 0 #091c35;
+}
+.games {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-top: 26px;
+}
+.gcard {
+  position: relative;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+  color: #fff;
+  border-radius: 32px;
+  min-height: clamp(224px, 19vw, 280px);
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(23px, 2.6vw, 34px);
+  text-align: left;
+  background: linear-gradient(126deg, var(--dark) 14%, var(--light));
+  box-shadow:
+    0 6px var(--depth),
+    0 17px 31px -19px var(--depth);
+  transition: transform 0.4s var(--spring);
+}
+.gcard:active {
+  transform: translateY(4px);
+}
+.gcard.shadow {
+  --dark: #40279a;
+  --light: #9760f9;
+  --depth: #3e268f;
+}
+.gcard.memory {
+  --dark: #127273;
+  --light: #43dba8;
+  --depth: #146867;
+}
+.gcard.meadow {
+  --dark: #2476e9;
+  --light: #6cc7ff;
+  --depth: #1756b7;
+}
+.gcard.duel {
+  --dark: #d33846;
+  --light: #ff9650;
+  --depth: #b22f38;
+}
+.gcard:before {
+  top: -18%;
+  right: -13%;
+}
+.gcard .gi {
+  width: 43%;
+  position: absolute;
+  right: 4%;
+  top: 10%;
+  max-width: 245px;
+  filter: drop-shadow(0 14px 10px #25275352);
+  animation: bob 4s ease-in-out infinite;
+  z-index: -1;
+}
+.gcard.shadow .gi {
+  filter: brightness(0) drop-shadow(0 0 19px #d9baffcc);
+  transform: rotate(-5deg);
+  max-width: 226px;
+}
+.gcard.memory .gi {
+  width: 35%;
+  right: 8%;
+  top: 16%;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 6px #ffc82a,
+    12px 9px 0 7px #fff9e0,
+    22px 19px 0 7px #ffc43d;
+  border-radius: 14%;
+  rotate: 10deg;
+  animation-delay: -0.8s;
+}
+.gcard.meadow .gi {
+  animation-delay: -1.6s;
+}
+.gcard.duel .gi {
+  animation-delay: -2.4s;
+}
+.gtitle {
+  font: 650 clamp(29px, 3.1vw, 44px) / 1.1 var(--disp);
+  letter-spacing: -0.02em;
+  max-width: 70%;
+  text-wrap: balance;
+  text-shadow: 0 3px #161f4726;
+}
+.gdesc {
+  font-weight: 800;
+  font-size: clamp(15px, 1.6vw, 20px);
+}
+.best {
+  color: #ffef9a;
+  gap: 4px;
+  font-weight: 900;
+  min-height: 23px;
+  font-size: 16px;
+  margin-bottom: 13px;
+}
+.best svg,
+#score svg,
+#hint svg {
+  width: 21px;
+  height: 21px;
+}
+.gcard .btn {
+  margin-top: auto;
+  padding-inline: 23px;
+  font-size: 19px;
+}
+#v-juegos:has(#play:not([hidden])) .band {
+  padding-block: 21px 4px;
+}
+body:has(#play:not([hidden])) footer {
+  display: none;
+}
+#play {
+  max-width: 770px;
+  margin: auto;
+  animation: viewIn 0.32s ease-out;
+}
+.game-head {
+  gap: 14px;
+}
+.game-head h3 {
+  margin-right: auto;
+  font-size: clamp(24px, 4vw, 36px);
+}
+.game-head h3:focus,
+.finish h3:focus {
+  outline: none;
+}
+.game-head .level {
+  color: var(--soft);
+  font-weight: 800;
+}
+#leaveGame {
+  background: #e6eefc;
+  color: #2a4f79;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+#leaveGame svg {
+  width: 24px;
+  height: 24px;
+}
+.counters {
+  margin: 15px 0 10px;
+  font: 600 19px var(--disp);
+  gap: 5px;
+}
+#streak {
+  color: #bc5d00;
+}
+#score {
+  gap: 4px;
+  color: #0a8660;
+}
+.steps {
+  gap: 5px;
+  margin-bottom: 17px;
+}
+.steps i {
+  flex: 1;
+  border-radius: 10px;
+  height: 8px;
+  background: #d9e3f4;
+}
+.steps .current {
+  background: #487ef4;
+}
+.steps .correct {
+  background: #19b482;
+}
+.steps .incorrect {
+  background: #ff7660;
+}
+#board {
+  --boardHeight: clamp(250px, 100svh - 400px, 490px);
+}
+#board h4 {
+  margin: 18px 0;
+  font-size: clamp(22px, 3vw, 36px);
+  text-align: center;
+}
+.feedback {
+  min-height: 62px;
+  justify-content: center;
+  gap: 18px;
+  margin: 9px 0;
+  padding-bottom: 4px;
+}
+#message {
+  font: 600 clamp(17px, 2vw, 24px) / 1.18 var(--disp);
+  text-wrap: balance;
+}
+.feedback .btn {
+  flex: none;
+}
+.mystery {
+  background:
+    radial-gradient(circle at 50% 48%, #adadff, transparent 46%),
+    repeating-conic-gradient(#ffffff08 0deg 10deg, #ffffff1f 10deg 20deg),
+    linear-gradient(145deg, #724ef0, #292176);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: clamp(205px, 100svh - 480px, 375px);
+  border-radius: 32px;
+}
+.silhouette {
+  height: 87%;
+  max-width: 84%;
+  filter: brightness(0) drop-shadow(0 0 14px #ffffffba);
+  animation: guess 0.45s var(--out);
+}
+@keyframes guess {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-9deg);
+  }
+}
+.reveal .silhouette {
+  filter: drop-shadow(0 9px 14px #25294175);
+  transform: scale(1.06);
+  transition:
+    filter 0.45s,
+    transform 0.6s var(--spring);
+}
+#hint {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: #fff5bf;
+  color: #774006;
+  border-radius: 22px;
+  padding: 10px 16px;
+  gap: 6px;
+  font: 600 17px var(--disp);
+}
+.answers,
+.rivals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+  position: relative;
+}
+.answers button,
+.rivals button {
+  min-height: 61px;
+  font: 600 22px var(--disp);
+  background: white;
+  box-shadow:
+    0 4px #d1dcf2,
+    inset 0 0 0 2px var(--line);
+  border-radius: 22px;
+  transition:
+    transform 0.2s var(--spring),
+    background 0.2s;
+  overflow-wrap: anywhere;
+}
+.answers button:not(:disabled):hover,
+.rivals button:not(:disabled):hover {
+  background: #e9f3ff;
+  transform: translateY(-2px);
+}
+.answers .discard {
+  opacity: 0.4;
+}
+#board button:disabled {
+  cursor: default;
+}
+#board button.correct,
+#board button.incorrect {
+  background: #128458;
+  color: #fff;
+  box-shadow: 0 4px #0d6d4a;
+}
+#board button.incorrect {
+  background: #ce3a49;
+  box-shadow: 0 4px #af2938;
+}
+#board button.correct:before,
+#board button.incorrect:before {
+  content: '✓ ';
+  font-weight: 800;
+}
+#board button.incorrect:before {
+  content: '× ';
+}
+.rivals button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 8px;
+  border-radius: 30px;
+  min-height: clamp(220px, 43svh, 397px);
+}
+.rivals button:nth-child(1) {
+  background: #dcedff;
+}
+.rivals button:nth-child(2) {
+  background: #ffecd9;
+}
+.rivals button .sp {
+  width: 90%;
+  max-width: 31svh;
+  filter: drop-shadow(0 8px 5px #17294d38);
+  animation: bob 4s ease-in-out infinite;
+}
+.rivals button b {
+  max-width: 100%;
+}
+.rivals button small {
+  font: 800 16px Nunito;
+}
+.versus {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffd231;
+  width: 56px;
+  height: 56px;
+  font: 700 24px var(--disp);
+  box-shadow:
+    0 4px #e6a80b,
+    0 8px 10px #523c4524;
+  pointer-events: none;
+}
+.wanted {
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  font: 500 23px/1.15 var(--disp);
+  margin: -5px auto 10px;
+}
+.wanted .sp {
+  width: 62px;
+}
+.wanted b {
+  font-weight: 700;
+}
+.field {
+  position: relative;
+  display: grid;
+  width: min(100%, var(--boardHeight) * 3 / var(--rows));
+  margin: auto;
+  gap: 4px;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 9px;
+  background:
+    linear-gradient(30deg, #08935cbf, #7ad73699),
+    url(../assets/valle.webp) center bottom/auto 190%;
+  border-radius: 26px;
+  box-shadow: 0 6px #229660;
+}
+.field button {
+  aspect-ratio: 1.15;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18%;
+  background: radial-gradient(ellipse 65% 22% at 50% 76%, #164c35a6 40%, transparent 67%);
+  display: grid;
+  place-items: center;
+}
+.field .sp {
+  height: 87%;
+  filter: drop-shadow(0 3px 5px #17463073);
+  animation: hideAndSeek 0.38s var(--spring) backwards;
+  animation-delay: var(--delay);
+}
+.field button:after {
+  content: '';
+  position: absolute;
+  inset: auto 10% 3%;
+  height: 31%;
+  background: linear-gradient(#c4fb49, #45b235);
+  clip-path: polygon(
+    0 0,
+    23% 59%,
+    22% 14%,
+    43% 71%,
+    56% 3%,
+    61% 62%,
+    78% 12%,
+    76% 62%,
+    99% 4%,
+    85% 82%,
+    68% 93%,
+    32% 93%,
+    13% 79%
+  );
+  filter: drop-shadow(0 4px 5px #027435);
+}
+.field button:before,
+.rivals button:before {
+  position: absolute;
+  top: 5%;
+  left: 9%;
+  font-size: 24px;
+  z-index: 2;
+}
+.field button:not(:disabled):hover .sp {
+  transform: translateY(-6%);
+}
+@keyframes hideAndSeek {
+  from {
+    transform: translateY(70%) scale(0.4);
+    opacity: 0;
+  }
+}
+.mem {
+  max-width: min(100%, var(--boardHeight) * var(--cols) / var(--rows));
+  gap: 10px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.mc {
+  aspect-ratio: 0.95;
+}
+.mc button {
+  display: block;
+  appearance: none;
+}
+/* En WebKit, dar vuelta el botón entero puede mostrar las dos caras.
+   Cada cara llega al canto antes de dejar visible la otra. */
+.mc .s {
+  visibility: hidden;
+  transform: perspective(700px) rotateY(90deg);
+  transition:
+    transform 0.16s ease-in,
+    visibility 0s linear 0.16s;
+}
+.mc .f {
+  transform: perspective(700px) rotateY(-90deg);
+}
+.mem:not(.preview) .mc:not(.open, .done) .b,
+.mem.preview .f,
+.mc:is(.open, .done) .f {
+  visibility: visible;
+  transform: perspective(700px) rotateY(0);
+  transition:
+    transform 0.18s ease-out 0.16s,
+    visibility 0s linear 0.16s;
+}
+.mc .b {
+  background: radial-gradient(ellipse at 32% 18%, #70b3ff, #2653d6);
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 3px #193ba7,
+    0 4px 8px #1d468940;
+}
+.mc .b svg {
+  width: 58%;
+  height: 58%;
+  transform: rotate(-19deg);
+  filter: drop-shadow(0 4px 1px #132a6844);
+}
+.mc .f {
+  background: white;
+}
+.mc.done .f {
+  box-shadow: inset 0 0 0 3px #0ca978;
+}
+#peek:disabled {
+  opacity: 0.5;
+}
+.finish {
+  position: relative;
+  text-align: center;
+  background: #fff;
+  padding: clamp(27px, 5vw, 60px) 20px;
+  border-radius: 36px;
+  box-shadow:
+    0 5px #d4e3fc,
+    0 14px 32px #2751910f;
+  margin: 5vh auto;
+}
+.finish .ctas,
+.prize {
+  justify-content: center;
+  margin-top: 25px;
+}
+.finish h3 {
+  font-size: clamp(37px, 5vw, 58px);
+  margin: 17px 0;
+}
+.finish p {
+  font-size: 21px;
+  margin: 12px auto;
+}
+.finish strong {
+  color: #9e560a;
+  background: #fff2bf;
+  border-radius: 22px;
+  padding: 5px 14px;
+  display: inline-block;
+}
+.prize {
+  gap: 5px;
+  color: #ffcc22;
+  margin: 0;
+}
+.prize svg {
+  width: clamp(58px, 12vw, 95px);
+  height: clamp(58px, 12vw, 95px);
+  stroke: #f89c05;
+  stroke-width: 1px;
+  filter: drop-shadow(0 5px #eda315);
+  animation: guess 0.67s var(--spring);
+}
+.prize svg:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.prize svg:nth-child(3) {
+  animation-delay: 0.2s;
+}
+@media (max-width: 900px) {
+  #v-juegos:has(#play:not([hidden])) .band {
+    padding-top: 13px;
+  }
+  #board {
+    --boardHeight: clamp(236px, 100svh - 405px, 510px);
+  }
+  .mystery {
+    height: clamp(160px, 100svh - 536px, 360px);
+  }
+  .gcard .gi {
+    top: 20%;
+    right: 2%;
+  }
+  .gcard.memory .gi {
+    right: 7%;
+  }
+  .gdesc {
+    max-width: 60%;
+  }
+  .gtitle {
+    font-size: 27px;
+  }
+  .game-head {
+    gap: 10px;
+  }
+  .game-head h3 {
+    font-size: 25px;
+  }
+  .answers button,
+  .rivals button {
+    font-size: 19px;
+  }
+}
+@media (max-width: 720px) {
+  .games {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 22px;
+  }
+  .difficulty {
+    padding: 4px;
+  }
+  .difficulty button {
+    padding: 10px 19px;
+    font-size: 16px;
+  }
+  .gcard {
+    border-radius: 26px;
+    min-height: 159px;
+    padding: 19px 21px;
+    gap: 2px;
+  }
+  .gcard .gi {
+    width: 39%;
+    top: auto;
+    bottom: 6%;
+    right: 4%;
+    max-width: 158px;
+  }
+  .gcard.memory .gi {
+    right: 8%;
+    width: 30%;
+    bottom: 21%;
+    max-width: 112px;
+  }
+  .gcard .btn {
+    min-height: 40px;
+    font-size: 17px;
+    padding: 0 16px;
+  }
+  .gtitle {
+    font-size: clamp(23px, 6.5vw, 32px);
+  }
+  .gdesc {
+    font-size: 15px;
+    max-width: 62%;
+  }
+  .best {
+    margin-bottom: 6px;
+    min-height: 17px;
+    font-size: 13px;
+  }
+  .best svg {
+    width: 16px;
+    height: 16px;
+  }
+  .counters {
+    font-size: 16px;
+    margin: 12px 0 8px;
+  }
+  #streak {
+    font-size: 14px;
+  }
+  .steps {
+    margin-bottom: 12px;
+    gap: 4px;
+  }
+  .answers {
+    gap: 11px;
+    margin-top: 11px;
+  }
+  .answers button {
+    min-height: 51px;
+    font-size: 18px;
+    border-radius: 16px;
+  }
+  .rivals {
+    gap: 10px;
+  }
+  .rivals button {
+    font-size: 18px;
+    min-height: clamp(205px, 35svh, 290px);
+    border-radius: 22px;
+  }
+  .rivals button small {
+    font-size: 14px;
+  }
+  .versus {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+  .feedback {
+    gap: 9px;
+    min-height: 56px;
+    margin-top: 12px;
+  }
+  .feedback .btn {
+    padding: 0 14px;
+    font-size: 16px;
+    gap: 4px;
+    min-height: 44px;
+  }
+  .mystery {
+    border-radius: 25px;
+  }
+  #hint {
+    font-size: 15px;
+    bottom: 10px;
+    right: 10px;
+    padding: 10px 13px;
+  }
+  .mem {
+    gap: 7px;
+  }
+  .mc .s {
+    border-radius: 13px;
+  }
+  .wanted {
+    font-size: 20px;
+    gap: 10px;
+  }
+  .wanted .sp {
+    width: 48px;
+  }
+  .field {
+    padding: 6px;
+  }
+  .finish {
+    margin-top: 20px;
+  }
+  .finish .btn {
+    font-size: 17px;
+    padding: 0 16px;
+    min-height: 47px;
+  }
+}
+@media (max-width: 370px) {
+  .gcard {
+    padding: 18px 14px;
+  }
+  .gtitle {
+    font-size: 22px;
+  }
+  .gdesc {
+    font-size: 13px;
+  }
+  .counters {
+    font-size: 14px;
+  }
+  #streak {
+    font-size: 12px;
+  }
+  .answers button,
+  .rivals button {
+    font-size: 16px;
+  }
+}
